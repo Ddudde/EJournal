@@ -68,7 +68,7 @@ public class TestControllerTest extends AbstractTestIntegration {
                 "val": false
             }
             """)).andExpect(status().isOk())
-            .andExpect(content().string("{\"bodyT\":{}}"))
+            .andExpect(content().string("{\"bodyT\":{\"schools\":{}}}"))
             .andDo(defaultSwaggerDocs(chTests_Summary, "chTests_whenGood_AdminUser"));
     }
 
@@ -91,7 +91,7 @@ public class TestControllerTest extends AbstractTestIntegration {
         mockMvc.perform(get("/test/getInfo")
                 .header(SecurityConfig.SSE_TOKEN_HEADER, AppConfig.TEST_SSE_TOKEN))
             .andExpect(status().isOk())
-            .andExpect(content().string("{\"bodyT\":{},\"bodyS\":{\"checkbox_debug\":true,\"checkbox_test\":true}}"))
+            .andExpect(content().string("{\"bodyT\":{\"schools\":{}},\"bodyS\":{\"checkbox_debug\":true,\"checkbox_test\":true}}"))
             .andDo(defaultSwaggerDocs(getInfo_Summary, "getInfo_whenGood_TestModeOff_AdminUser"));
     }
 

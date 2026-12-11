@@ -38,6 +38,7 @@ import ru.services.data.UserService;
 import ru.services.db.DBService;
 import ru.services.db.InitDBService;
 import ru.services.db.RandomizeService;
+import ru.services.db.random.RandomizeGroup;
 import ru.services.interfaces.IEmailService;
 import ru.services.interfaces.IJwtService;
 import ru.services.interfaces.IPushService;
@@ -95,9 +96,10 @@ public class BeanConfig {
     private final PasswordEncoder passwordEncoder = spy(new BCryptPasswordEncoder(8));
     private final IGroupService groupService = spy(new GroupService(dbService));
     private final IPeriodService periodService = spy(new PeriodService(periodRepository, schoolRepository));
+    private final RandomizeGroup randomizeGroup = spy(new RandomizeGroup(roleRepository, userRepository, groupRepository));
     private final IRandomizeService randomService = spy(new RandomizeService(passwordEncoder, settingUserRepository,
         roleRepository, userRepository, schoolRepository, dbService, newsRepository, contactsRepository, systRepository,
-        dayRepository, lessonRepository, markRepository, groupRepository, periodRepository, requestRepository, periodService));
+        dayRepository, lessonRepository, markRepository, groupRepository, periodRepository, requestRepository, periodService, randomizeGroup));
     private final InitDBService initDBService = spy(new InitDBService(passwordEncoder, settingUserRepository,
         roleRepository, userRepository, schoolRepository, dbService, randomService));
     private final IUserService userService = spy(new UserService(dbService, userRepository, settingUserRepository));
@@ -121,7 +123,7 @@ public class BeanConfig {
         roleRepository, dbService));
     private final IKidJournalService kidJournalService = spy(new KidJournalService(markRepository, lessonRepository,
         dayRepository, periodService));
-    private final ITestService testService = spy(new TestService(randomService, schoolRepository, lessonRepository));
+    private final ITestService testService = spy(new TestService(randomService, schoolRepository, lessonRepository, systRepository));
     private final IContactService contactService = spy(new ContactService(contactsRepository, dbService));
     private final IJwtService jwtService = spy(new JwtService());
     private final IAuthService authService = spy(new AuthService(pushService, settingUserRepository, refreshTokenRepository,

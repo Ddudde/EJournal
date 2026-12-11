@@ -11,6 +11,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import ru.data.DAO.Syst;
 import ru.data.DTO.controller.test.TestOutDTO;
+import ru.data.reps.SystRepository;
 import ru.data.reps.school.LessonRepository;
 import ru.data.reps.school.SchoolRepository;
 import ru.services.db.RandomizeService;
@@ -35,6 +36,9 @@ public class TestServiceTest {
     @Mock
     private LessonRepository lessonRepository;
 
+    @Mock
+    private SystRepository systRepository;
+
     @InjectMocks
     private RandomizeService randomizeService;
 
@@ -42,7 +46,7 @@ public class TestServiceTest {
 
     @BeforeEach
     void setUp() {
-        testService = new TestService(randomizeService, schoolRepository, lessonRepository);
+        testService = new TestService(randomizeService, schoolRepository, lessonRepository, systRepository);
     }
 
     /** RU: общий сценарий тестирования */
@@ -54,7 +58,7 @@ public class TestServiceTest {
     /** RU: подаёт пустой список и должен получить условно пустой JSON */
     @Test @Tag("getTestInfo")
     void getTestInfo_whenEmpty() {
-        getTestInfo_run("{\"bodyT\":{}}");
+        getTestInfo_run("{\"bodyT\":{\"schools\":{}}}");
     }
 
     /** RU: подаёт список из случайных школ и должен вернуть заполненный JSON */

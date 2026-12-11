@@ -17,6 +17,7 @@ import ru.data.reps.auth.RoleRepository;
 import ru.data.reps.auth.SettingUserRepository;
 import ru.data.reps.auth.UserRepository;
 import ru.data.reps.school.*;
+import ru.services.db.random.RandomizeGroup;
 import ru.services.logic.school.analytics.PeriodService;
 
 import java.util.ArrayList;
@@ -31,15 +32,12 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 public class RandomizeServiceTest {
     private final DBService dbService = mock(DBService.class, Answers.RETURNS_DEEP_STUBS);
+    private final RoleRepository roleRepository = mock(RoleRepository.class, Answers.RETURNS_DEEP_STUBS);
+    private final UserRepository userRepository = mock(UserRepository.class, Answers.RETURNS_DEEP_STUBS);
+    private final GroupRepository groupRepository = mock(GroupRepository.class, Answers.RETURNS_DEEP_STUBS);
 
     @Mock
     private SettingUserRepository settingUserRepository;
-
-    @Mock
-    private RoleRepository roleRepository;
-
-    @Mock
-    private UserRepository userRepository;
 
     @Mock
     private SchoolRepository schoolRepository;
@@ -63,9 +61,6 @@ public class RandomizeServiceTest {
     private MarkRepository markRepository;
 
     @Mock
-    private GroupRepository groupRepository;
-
-    @Mock
     private PeriodRepository periodRepository;
 
     @Mock
@@ -73,6 +68,9 @@ public class RandomizeServiceTest {
 
     @Mock(answer = Answers.RETURNS_DEEP_STUBS)
     private PeriodService periodService;
+
+    @Spy
+    private RandomizeGroup randomizeGroup = new RandomizeGroup(roleRepository, userRepository, groupRepository);
 
     @Spy
     private PasswordEncoder passwordEncoder = new BCryptPasswordEncoder(8);

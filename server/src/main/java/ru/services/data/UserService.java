@@ -175,8 +175,8 @@ import java.util.Map;
         bodysUserDTO.put(objU.getId(), bodyUserDTOBuilder.build());
     }
 
-    /** @return В оригинале рандомится с нижним подчёркиванием, заменяем на дефис*/
+    /** @return Рандомится с нижним подчёркиванием*/
     public static String getRandomUsername(Faker faker){
-        return faker.internet().slug().replace('_', '-');
+        return faker.internet().slug();
     }
 }

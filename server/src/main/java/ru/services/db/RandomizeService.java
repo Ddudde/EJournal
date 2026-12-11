@@ -25,6 +25,7 @@ import ru.data.reps.auth.UserRepository;
 import ru.data.reps.school.*;
 import ru.security.user.Roles;
 import ru.services.data.UserService;
+import ru.services.db.random.RandomizeGroup;
 import ru.services.interfaces.db.IDBService;
 import ru.services.interfaces.db.IRandomizeService;
 import ru.services.interfaces.logic.school.analytics.IPeriodService;
@@ -60,6 +61,7 @@ public class RandomizeService implements IRandomizeService {
     private final PeriodRepository periodRepository;
     private final RequestRepository requestRepository;
     private final IPeriodService periodService;
+    private final RandomizeGroup randomizeGroup;
 
     private final Set<Long> setts = new HashSet<>();
     private Set<Long> newsSet = new HashSet<>();
@@ -81,7 +83,6 @@ public class RandomizeService implements IRandomizeService {
     private final Faker fakerRu = new Faker(new Locale("ru"));
     private final Faker fakerEn = new Faker();
     private final String[] namesSch = {"Гимназия №", "Школа №", "Лицей №"};
-    private final String[] namesGrp = {"А", "Б", "В", "Г", "Д"};
     private final String[] namesSubj = {"Англ. Яз.", "Математика", "Русский Яз.", "Химия", "Физика"};
     private final Random random = new Random();
 
@@ -92,7 +93,7 @@ public class RandomizeService implements IRandomizeService {
      * настройки, роль
      * @param roleN Роль пользователя
      * @param selRole Выбранная роль пользователя */
-    private User getNUser(Role roleN, Roles selRole, String testPassword) {
+    public User getNUser(Role roleN, Roles selRole, String testPassword) {
     final SettingUser settingUser = settingUserRepository
             .saveAndFlush(new SettingUser(random.nextInt(2) + 1));
         setts.add(settingUser.getId());
@@ -163,7 +164,7 @@ public class RandomizeService implements IRandomizeService {
 
     /** RU: рандомит расписание, запускает рандом оценок и домашних заданий:
      * 6 возможных дней, 7 возможных уроков, и записывает учителю урок */
-    private List<String> getRandSchedule(School school, Group group, List<User> tea){
+    public List<String> getRandSchedule(School school, Group group, List<User> tea){
         int day, les;
         Lesson lesson;
         final List<String> nameSubjects = new ArrayList<>();
@@ -257,65 +258,14 @@ public class RandomizeService implements IRandomizeService {
         return random.nextInt(101) <= percent;
     }
 
-    /** RU: создаёт данные групп и относящиеся к ним данные:
-     * учеников, родителей, группа, расписание, оценки, итоговые оценки, домашние задания */
-    private List<Group> getRandGroups(School school, List<User> tea, String testPassword) {
-        final List<Group> groupsPerSch = new ArrayList<>();
-        final int countOfGroups = random.nextInt(3) + 2;
-        int i, i1,
-                grI = 1,
-                namI = 0,
-                maxGrI = random.nextInt(3) + 1;
-        for(i = 0; i < countOfGroups; i++) {
-            final String nameGrp = grI + namesGrp[namI];
-            if(maxGrI == 0) {
-                grI++;
-                namI = 0;
-                maxGrI = random.nextInt(4) + 1;
-            } else {
-                namI++;
-                maxGrI--;
-            }
-            Group group = groupRepository.saveAndFlush(new Group(nameGrp));
-
-            final int countOfIterationsCreatePeople = random.nextInt(3) + 2;
-            for(i1 = 0; i1 < countOfIterationsCreatePeople; i1++) {
-                Role roleP = new Role(fakerEn.internet().emailAddress(), school);
-                final User userP = getNUser(roleP, Roles.PARENT, testPassword);
-
-                final Role roleK1 = new Role(fakerEn.internet().emailAddress(), school, group);
-                roleK1.getParents().add(userP);
-                final User userK1 = getNUser(roleK1, Roles.KID, testPassword);
-
-                final Role roleK2 = new Role(fakerEn.internet().emailAddress(), school, group);
-                roleK2.getParents().add(userP);
-                final User userK2 = getNUser(roleK2, Roles.KID, testPassword);
-
-                group.getKids().add(userK1);
-                group.getKids().add(userK2);
-                roleP = userP.getRole(Roles.PARENT);
-                roleP.getKids().add(userK1);
-                roleP.getKids().add(userK2);
-                roleRepository.saveAndFlush(roleP);
-                userP.setSelKid(userK1.getId());
-                userRepository.saveAndFlush(userP);
-            }
-
-            group = groupRepository.saveAndFlush(group);
-            groupsPerSch.add(group);
-
-            final List<String> nameSubjects = getRandSchedule(school, group, tea);
-            getRandomMarkPers(school, group, nameSubjects);
-        }
-        return groupsPerSch;
-    }
-
     /** RU: выставляет с 25% шансом случайные периодовые оценки группе.
      * <pre>
      * Во все возможные периоды учебного центра.
      * По 5 балльной шкале, от 1 до 5
      * </pre> */
-    private void getRandomMarkPers(School school, Group group, List<String> nameSubjects) {
+    public void getRandomMarkPers(School school, Group group, List<String> nameSubjects) {
+        if(nameSubjects == null) return;
+
         for(Period period : school.getPeriods()) {
             for(String nameSubject : nameSubjects) {
                 for(User kid : group.getKids()) {
@@ -373,7 +323,7 @@ public class RandomizeService implements IRandomizeService {
 
             final List<Period> periodsPerSch = periodRepository.saveAllAndFlush(asList(
                 new Period("I четверть", "01.09.26", "03.11.26"),
-                new Period("II четверть", "12.11.26", "29.12.26"),
+                new Period("II четверть", "07.11.26", "29.12.26"),
                 new Period("III четверть", "12.01.27", "29.03.27"),
                 new Period("IV четверть", "01.04.27", "30.08.27")
             ));
@@ -407,7 +357,7 @@ public class RandomizeService implements IRandomizeService {
                 log.trace("tea " + user.getUsername() + " " + user.getPassword());
             }
 
-            school.setGroups(getRandGroups(school, new ArrayList<>(school.getTeachers()), testPassword));
+            school.setGroups(randomizeGroup.getRandGroups(school, testPassword, this));
 
             schools.add(schoolRepository.saveAndFlush(school).getId());
         }

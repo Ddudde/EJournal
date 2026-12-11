@@ -7,7 +7,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 import ru.configs.AppConfig;
-import ru.data.DAO.auth.Role;
 import ru.data.DAO.auth.SettingUser;
 import ru.data.DAO.auth.User;
 import ru.data.DAO.school.School;
@@ -15,14 +14,12 @@ import ru.data.reps.auth.RoleRepository;
 import ru.data.reps.auth.SettingUserRepository;
 import ru.data.reps.auth.UserRepository;
 import ru.data.reps.school.SchoolRepository;
-import ru.security.user.Roles;
 import ru.services.interfaces.db.IDBService;
 import ru.services.interfaces.db.IRandomizeService;
 
 import java.text.ParseException;
 import java.util.Date;
 import java.util.List;
-import java.util.Map;
 
 /** RU: Класс для рандомизация данных, тестовые данные для БД */
 @Slf4j
@@ -38,15 +35,17 @@ import java.util.Map;
 
     @PostConstruct
     public void postConstruct() {
-        final SettingUser setts = settingUserRepository.saveAndFlush(new SettingUser(1));
-        final Role role = roleRepository.saveAndFlush(new Role("ex@ya.ru"));
-        final User user = userRepository
-            .saveAndFlush(new User("nm12", passwordEncoder.encode("1111"),
-            "Петров В.В.", Map.of(
-            Roles.ADMIN, role
-        ), Roles.ADMIN, setts));
-//        if(AppConfig.TEST) randomService.createRandomData();
-        checkDates();
+//        if(AppConfig.TEST) {
+//            final SettingUser setts = settingUserRepository.saveAndFlush(new SettingUser(1));
+//            final Role role = roleRepository.saveAndFlush(new Role("ex@ya.ru"));
+//            final User user = userRepository
+//                .saveAndFlush(new User("nm12", passwordEncoder.encode("1111"),
+//                    "Петров В.В.", Map.of(
+//                    Roles.ADMIN, role
+//                ), Roles.ADMIN, setts));
+//            randomService.createRandomData();
+//            checkDates();
+//        }
     }
 
     /** RU: удаление инвайта для новой роли */
@@ -62,8 +61,10 @@ import java.util.Map;
     private void delInv(User inv) {
         if(inv != null) {
             final School school = dbService.getFirstRole(inv.getRoles()).getYO();
-            school.getHteachers().remove(inv);
-            schoolRepository.saveAndFlush(school);
+            if(school != null) {
+                school.getHteachers().remove(inv);
+                schoolRepository.saveAndFlush(school);
+            }
             userRepository.delete(inv);
         }
     }
